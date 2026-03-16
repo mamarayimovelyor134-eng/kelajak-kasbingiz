@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelajak Kasbini Aniqlash Testi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6C5CE7;
+            --primary-hover: #5A4FCF;
+            --background: #09090b;
+            --text-main: #FFFFFF;
+            --text-dim: #A1A1AA;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+
+            /* Result Colors */
+            --color-a: #00cec9;
+            --color-b: #fd79a8;
+            --color-c: #00b894;
+            --color-d: #fdcb6e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated gradient background blobs */
+        .background-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            background: radial-gradient(circle at 15% 50%, rgba(108, 92, 231, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(253, 121, 168, 0.15), transparent 25%);
+            filter: blur(80px);
+            animation: pulse 10s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #a29bfe, #81ecec);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-dim);
+            margin-bottom: 30px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Quiz Screen specific */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-counter {
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        #question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: var(--text-main);
+            text-align: left;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 18px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 30px;
+            border-radius: 12px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .primary-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+        }
+
+        .secondary-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 20px;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Result Screen */
+        .result-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+        }
+
+        #result-title {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            /* Gradient will be set via JS based on result type */
+        }
+
+        #result-desc {
+            color: #e2e8f0;
+            font-size: 1.05rem;
+            margin-bottom: 25px;
+        }
+
+        .professions {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .professions h3 {
+            margin-bottom: 15px;
+            color: #cbd5e1;
+            font-size: 1.1rem;
+        }
+
+        .professions ul {
+            list-style-type: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .professions li {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsiveness */
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            #question-text {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-animation"></div>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <h1>Kelajak Kasbingizni Aniqlang! 🚀</h1>
+            <p>Siz nimalarga qiziqasiz? Dunyoqarashingiz qanday? Ushbu 10 ta qisqa vaziyatli savol orqali sizga eng mos
+                zamonaviy kasblarni bilib oling.</p>
+            <button id="start-btn" class="btn primary-btn">Testni Boshlash</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <p class="question-counter">Savol: <span id="current-q">1</span> / 10</p>
+            <h2 id="question-text">Savol matni shu yerda bo'ladi...</h2>
+
+            <div class="options-container" id="options">
+                <!-- Options will be dynamically injected here -->
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen">
+            <h2>Sizning Psixologik Tipingiz:</h2>
+            <div class="result-card">
+                <h1 id="result-title">Natija Sarlavhasi</h1>
+                <p id="result-desc">Bu yerda sizning ta'rifingiz bo'ladi...</p>
+                <div class="professions">
+                    <h3>Sizga mos kasblar:</h3>
+                    <ul id="result-professions">
+                        <!-- LI items -->
+                    </ul>
+                </div>
+            </div>
+            <button id="restart-btn" class="btn secondary-btn">Qaytadan Boshlash</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "1. Tasavvur qiling, sizga jamoaviy loyiha berildi. Qaysi rolni tanlaysiz?",
+                options: [
+                    { text: "Ma'lumot izlash, chuqur tahlil qilish", type: "A" },
+                    { text: "Loyihaning tashqi ko'rinishini va dizaynini yaratish", type: "B" },
+                    { text: "Jamoadagilar bilan gaplashib, ularga yordam berish", type: "C" },
+                    { text: "Ishlarni taqsimlab, loyihani boshqarish", type: "D" }
+                ]
+            },
+            {
+                question: "2. Bo'sh vaqtingiz bor. Uni qanday o'tkazishni yoqtirasiz?",
+                options: [
+                    { text: "Qiziqarli ilmiy faktlar o'qish yoki krossvord yechish", type: "A" },
+                    { text: "Rasm chizish, musiqa tinglash yoki biror narsa yasash", type: "B" },
+                    { text: "Do'stlar bilan uchrashish, suhbatlashish", type: "C" },
+                    { text: "Biror tadbir tashkil etish yoki biznes haqida video ko'rish", type: "D" }
+                ]
+            },
+            {
+                question: "3. Sinfdoshingiz darsni tushunmadi. Siz nima qilasiz?",
+                options: [
+                    { text: "Unga masalani qanday yechishni mantiqan yozib beraman", type: "A" },
+                    { text: "Rasm yoki chizma o'rqali tushuntirishga harakat qilaman", type: "B" },
+                    { text: "Sabr bilan yoniga o'tirib, o'zi tushunib olguncha tushuntiraman", type: "C" },
+                    { text: "Boshqa yaxshi biladigan o'quvchini topib, ularni bog'lab qo'yaman", type: "D" }
+                ]
+            },
+            {
+                question: "4. Qaysi so'zlar sizni eng yaxshi ta'riflaydi?",
+                options: [
+                    { text: "Diqqatli, izlanuvchan, mantiqiy", type: "A" },
+                    { text: "Erkin, o'ziga xos, hissiyotga boy", type: "B" },
+                    { text: "Mehribon, do'stona, tushunuvchi", type: "C" },
+                    { text: "Lider, ishonchli, maqsad sari intiluvchi", type: "D" }
+                ]
+            },
+            {
+                question: "5. Maktabda qaysi turdagi vazifalar sizga ko'proq yoqadi?",
+                options: [
+                    { text: "Murakkab matematik yoki mantiqiy masalalarni yechish", type: "A" },
+                    { text: "Insho yozish, rasm chizish yoki taqdimot tayyorlash", type: "B" },
+                    { text: "Boshqalarga yordam berish kerak bo'lgan guruh ishlari", type: "C" },
+                    { text: "Sinf sardori sifatida ishni tashkil qilish yoki musobaqa o'tkazish", type: "D" }
+                ]
+            },
+            {
+                question: "6. Kelajakda qanday muhitda ishlashni xohlardingiz?",
+                options: [
+                    { text: "Sokin, o'z ustimda tinchgina ishlaydigan joyda (laboratoriya, kompyuter)", type: "A" },
+                    { text: "Rang-barang, erkin jadvalga ega (studiya, teatr, ustaxona)", type: "B" },
+                    { text: "Odamlar ko'p bo'lgan, ularga yordam beradigan joyda (maktab, shifoxona)", type: "C" },
+                    { text: "Dinamik, katta qarorlar qabul qilinadigan joyda (ofis, biznes markazi)", type: "D" }
+                ]
+            },
+            {
+                question: "7. Telefonda ko'proq qaysi ilovalardan foydalanasiz?",
+                options: [
+                    { text: "Google, Wikipedia, o'quv ilovalari (Duolingo va hk)", type: "A" },
+                    { text: "Instagram, Pinterest, TikTok, video/rasm tahrirlash", type: "B" },
+                    { text: "Telegram, WhatsApp (do'stlar bilan yozishish)", type: "C" },
+                    { text: "O'yinlardagi reytinglar yoki elektron bozor (Uzum, AliExpress)", type: "D" }
+                ]
+            },
+            {
+                question: "8. Biror muammoga duch kelsangiz yechimni qayerdan qidirasiz?",
+                options: [
+                    { text: "Internetdan mustaqil chuqur izlanib topaman", type: "A" },
+                    { text: "O'zgacha, hech kimning xayoliga kelmagan yo'lni o'ylab topaman", type: "B" },
+                    { text: "Tajribali insonlardan yoki kattalardan maslahat so'rayman", type: "C" },
+                    { text: "Muammoni qismlarga bo'lib, harakat rejasini tuzaman", type: "D" }
+                ]
+            },
+            {
+                question: "9. Do'stlaringiz siz haqingizda nima deyishadi?",
+                options: [
+                    { text: "U juda aqlli, ko'p narsani biladi va mantiqiy o'ylaydi", type: "A" },
+                    { text: "Uning ajoyib g'oyalari ko'p, didi zo'r", type: "B" },
+                    { text: "U haqiqiy do'st, doim eshitishga va yordamga tayyor", type: "C" },
+                    { text: "U boshqarishni biladi, harakatga undaydi", type: "D" }
+                ]
+            },
+            {
+                question: "10. Quyidagi sovg'alardan qaysi biri sizni ko'proq xursand qiladi?",
+                options: [
+                    { text: "Murakkab boshqotirma yoki zamonaviy aqlli gadjet", type: "A" },
+                    { text: "Chiroyli skeytbord, bo'yoqlar to'plami yoki musiqa asbobi", type: "B" },
+                    { text: "Do'stlarim bilan ajoyib joyga borish uchun chipta", type: "C" },
+                    { text: "Shaxsiy rivojlanish kitobi yoki biror biznes o'yin", type: "D" }
+                ]
+            }
+        ];
+
+        const results = {
+            A: {
+                title: "Analitik va Tadqiqotchi 🧠",
+                desc: "Siz mantiqiy fikrlashga, izlanishga va muammolarning tubiga yetishga moyilsiz. Murakkab vazifalarni hal qilish sizni ruhlantiradi.",
+                professions: ["Dasturchi (IT)", "Data Scientist", "Shifokor-diagnost", "Muhandis", "Moliyaviy tahlilchi"],
+                color: "linear-gradient(90deg, #00cec9, #81ecec)"
+            },
+            B: {
+                title: "Kreativ va Ijodkor 🎨",
+                desc: "Sizda boy tasavvur va o'ziga xos dunyoqarash mavjud. Qoliplarga tushishni xohlamaysiz, doim yangilik yaratishga harakat qilasiz.",
+                professions: ["Dizayner (Grafik, UI/UX)", "Arxitektor", "SMM mutaxassis", "Rejissyor / Operator", "Art-direktor", "Kopirayter"],
+                color: "linear-gradient(90deg, #fd79a8, #fab1a0)"
+            },
+            C: {
+                title: "Muloqotchi va Yordamchi 🤝",
+                desc: "Siz odamlar bilan ishlashda va ularga yordam berishda o'zingizni juda kuchli his qilasiz. Empatiya (boshqalarni tushunish) qobiliyatingiz baland.",
+                professions: ["Psixolog", "O'qituvchi", "HR mutaxassis", "Hamshira / Shifokor", "Ijtimoiy xodim", "Jurnalist"],
+                color: "linear-gradient(90deg, #00b894, #55efc4)"
+            },
+            D: {
+                title: "Tashkilotchi va Lider 🚀",
+                desc: "Sizda tug'ma liderlik, tezkor qaror qabul qilish va jarayonlarni xotirjam boshqarish qobiliyati bor.",
+                professions: ["Biznes boshqaruvchisi", "IT Loyiha menejeri", "Tadbirkor", "Marketolog", "Sotuv menejeri (Sales)"],
+                color: "linear-gradient(90deg, #fdcb6e, #ffeaa7)"
+            }
+        };
+
+        let currentQuestion = 0;
+        let userAnswers = { A: 0, B: 0, C: 0, D: 0 };
+
+        const startScreen = document.getElementById("start-screen");
+        const quizScreen = document.getElementById("quiz-screen");
+        const resultScreen = document.getElementById("result-screen");
+        const startBtn = document.getElementById("start-btn");
+        const restartBtn = document.getElementById("restart-btn");
+        const questionText = document.getElementById("question-text");
+        const optionsContainer = document.getElementById("options");
+        const currentQSpan = document.getElementById("current-q");
+        const progressBar = document.getElementById("progress");
+
+        function shuffleOptions(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        startBtn.addEventListener("click", () => {
+            startScreen.classList.remove("active");
+            quizScreen.classList.add("active");
+            resetQuiz();
+            loadQuestion();
+        });
+
+        restartBtn.addEventListener("click", () => {
+            resultScreen.classList.remove("active");
+            startScreen.classList.add("active");
+        });
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            userAnswers = { A: 0, B: 0, C: 0, D: 0 };
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            questionText.textContent = q.question;
+            currentQSpan.textContent = currentQuestion + 1;
+
+            const progressPerc = (currentQuestion / questions.length) * 100;
+            progressBar.style.width = progressPerc + "%";
+
+            optionsContainer.innerHTML = "";
+
+            const shuffledOpts = shuffleOptions([...q.options]);
+
+            shuffledOpts.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.classList.add("option-btn");
+                btn.textContent = opt.text;
+
+                btn.addEventListener("click", () => {
+                    selectOption(opt.type);
+                });
+
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(type) {
+            userAnswers[type]++;
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                quizScreen.style.animation = "none";
+                quizScreen.offsetHeight;
+                quizScreen.style.animation = "fadeIn 0.4s ease forwards";
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizScreen.classList.remove("active");
+
+            let maxType = 'A';
+            let maxVal = 0;
+            for (let t in userAnswers) {
+                if (userAnswers[t] > maxVal) {
+                    maxVal = userAnswers[t];
+                    maxType = t;
+                }
+            }
+
+            const res = results[maxType];
+
+            const titleEl = document.getElementById("result-title");
+            titleEl.textContent = res.title;
+            titleEl.style.background = res.color;
+            titleEl.style.webkitBackgroundClip = "text";
+            titleEl.style.webkitTextFillColor = "transparent";
+
+            document.getElementById("result-desc").textContent = res.desc;
+
+            const listUl = document.getElementById("result-professions");
+            listUl.innerHTML = "";
+            res.professions.forEach(prof => {
+                const li = document.createElement("li");
+                li.textContent = prof;
+                listUl.appendChild(li);
+            });
+
+            resultScreen.classList.add("active");
+        }
+    </script>
+</body>
+
+</html>
